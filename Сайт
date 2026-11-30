@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Команда 3 — Пізнаємо природу</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f8f2;color:#183b29}
+header{background:linear-gradient(120deg,#145b36,#36a365);color:white;text-align:center;padding:35px 15px}
+header h1{font-size:32px;margin:10px}
+nav{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;background:white;padding:12px;position:sticky;top:0}
+button{border:0;padding:11px 15px;border-radius:10px;background:#dff2e4;color:#17633d;font-weight:bold;cursor:pointer}
+button.active,.mainbtn{background:#176b43;color:white}
+main{max-width:950px;margin:25px auto;padding:0 15px}
+.page{display:none}.page.active{display:block}
+.card{background:white;padding:20px;border-radius:16px;margin:12px 0;box-shadow:0 3px 12px #0000000c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+h2{color:#176b43}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #b9d8c3;border-radius:9px;font-size:15px}
+.tag{color:#23824e;font-weight:bold}
+footer{text-align:center;padding:25px;color:#66806e}
+.notice{background:#fff5d9;padding:13px;border-radius:10px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+<div style="font-size:42px">🌿</div>
+<h1>Команда 3</h1>
+<p>Пізнаємо природу разом!</p>
+</header>
+
+<nav>
+<button class="active" onclick="page('home',this)">Головна</button>
+<button onclick="page('contests',this)">🏆 Конкурси</button>
+<button onclick="page('vote',this)">🗳️ Голосування</button>
+<button onclick="page('winners',this)">🥇 Переможці</button>
+<button onclick="page('rules',this)">📋 Правила</button>
+<button onclick="page('admin',this)">⚙️ Адмінка</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>Вітаємо у нашій команді! 🌱</h2>
+<p>Тут проходять конкурси, голосування та цікаві змагання!</p>
+<button class="mainbtn" onclick="page('contests')">Переглянути конкурси</button>
+</div>
+<div class="grid">
+<div class="card">📸 <h3>Творчість</h3>Фото та малюнки</div>
+<div class="card">🧠 <h3>Знання</h3>Вікторини про природу</div>
+<div class="card">🏅 <h3>Нагороди</h3>Перемоги та відзнаки</div>
+</div>
+</section>
+
+<section id="contests" class="page">
+<h2>🏆 Конкурси</h2>
+<div id="contestList" class="grid"></div>
+</section>
+
+<section id="vote" class="page">
+<div class="card">
+<h2>🗳️ Голосування</h2>
+<p>Який конкурс провести наступним?</p>
+<select id="choice">
+<option>Конкурс фотографій</option>
+<option>Вікторина про тварин</option>
+<option>Конкурс малюнків</option>
+<option>Еко-челендж</option>
+</select>
+<button class="mainbtn" onclick="vote()">Проголосувати</button>
+<h3>Результати:</h3>
+<div id="results"></div>
+<p class="notice">Демо: голоси зберігаються лише в цьому браузері. Для спільного голосування потрібна база даних.</p>
+</div>
+</section>
+
+<section id="winners" class="page">
+<h2>🥇 Переможці</h2>
+<div id="winnerList"></div>
+</section>
+
+<section id="rules" class="page">
+<h2>📋 Правила</h2>
+<div class="card">
+<ol>
+<li>Участь у конкурсах добровільна.</li>
+<li>Поважай інших учасників.</li>
+<li>Не ображай інших.</li>
+<li>Не використовуй спам.</li>
+<li>Голосуй чесно.</li>
+<li>Дотримуйся правил групи.</li>
+<li>Результати оголошує адміністрація.</li>
+</ol>
+</div>
+</section>
+
+<section id="admin" class="page">
+<h2>⚙️ Адмін-панель</h2>
+<p class="notice">Увага: ця демонстраційна панель поки не захищена паролем. Дані зберігаються лише в браузері адміністратора.</p>
+
+<div class="card">
+<h3>Додати конкурс</h3>
+<input id="newName" placeholder="Назва конкурсу">
+<textarea id="newDesc" placeholder="Опис конкурсу"></textarea>
+<button class="mainbtn" onclick="addContest()">Додати конкурс</button>
+</div>
+
+<div class="card">
+<h3>Додати переможця</h3>
+<input id="winnerName" placeholder="Ім'я переможця">
+<input id="winnerContest" placeholder="Назва конкурсу">
+<select id="winnerPlace">
+<option>🥇 1 місце</option>
+<option>🥈 2 місце</option>
+<option>🥉 3 місце</option>
+<option>🏅 Спеціальна відзнака</option>
+</select>
+<button class="mainbtn" onclick="addWinner()">Додати переможця</button>
+</div>
+</section>
+
+</main>
+
+<footer>🌿 Команда 3 — Пізнаємо природу</footer>
+
+<script>
+const defaults=[
+["📸","Найкраще фото природи","Поділися красивим фото природи."],
+["🐾","Вгадай тварину","Відгадай тварину за підказками."],
+["🧠","Еко-вікторина","Перевір свої знання."],
+["🎨","Найкращий малюнок","Намалюй щось на природну тематику."],
+["🌄","Конкурс краєвидів","Покажи красивий краєвид."],
+["🌱","Еко-челендж","Запропонуй корисну справу для довкілля."]
+];
+
+let contests=load("contests",defaults);
+let winners=load("winners",[]);
+let votes=load("votes",{});
+
+function load(key,fallback){
+try{return JSON.parse(localStorage.getItem(key))??fallback}
+catch(e){return fallback}
+}
+function save(){
+localStorage.setItem("contests",JSON.stringify(contests));
+localStorage.setItem("winners",JSON.stringify(winners));
+localStorage.setItem("votes",JSON.stringify(votes));
+}
+function safe(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function page(id,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+}
+function render(){
+document.getElementById("contestList").innerHTML=contests.map(c=>
+`<div class="card"><div style="font-size:30px">${safe(c[0])}</div><h3>${safe(c[1])}</h3><p>${safe(c[2])}</p></div>`
+).join("");
+
+document.getElementById("winnerList").innerHTML=winners.length?
+winners.map(w=>`<div class="card"><h3>${safe(w.name)}</h3><p>${safe(w.place)}</p><p>${safe(w.contest)}</p></div>`).join("")
+:"<p>Переможців поки немає.</p>";
+
+document.getElementById("results").innerHTML=Object.entries(votes).map(([k,v])=>
+`<p>${safe(k)} — <b>${v}</b> голосів</p>`).join("")||"Голосів поки немає.";
+}
+function vote(){
+let c=document.getElementById("choice").value;
+votes[c]=(votes[c]||0)+1;
+save();render();
+alert("Голос враховано!");
+}
+function addContest(){
+let n=document.getElementById("newName").value.trim();
+let d=document.getElementById("newDesc").value.trim();
+if(!n)return alert("Введи назву конкурсу!");
+contests.push(["🌿",n,d||"Деталі уточнюйте в адміністрації."]);
+save();render();
+document.getElementById("newName").value="";
+document.getElementById("newDesc").value="";
+alert("Конкурс додано!");
+}
+function addWinner(){
+let n=document.getElementById("winnerName").value.trim();
+let c=document.getElementById("winnerContest").value.trim();
+let p=document.getElementById("winnerPlace").value;
+if(!n||!c)return alert("Заповни всі поля!");
+winners.push({name:n,contest:c,place:p});
+save();render();
+document.getElementById("winnerName").value="";
+document.getElementById("winnerContest").value="";
+alert("Переможця додано!");
+}
+render();
+</script>
+</body>
+</html>
